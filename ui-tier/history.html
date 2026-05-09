@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>History</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="container">
+  <h2>Your Program History</h2>
+  <div id="noToken" class="small">You must be logged in to see history. <a href="start.html">Go back</a></div>
+  <div id="historyWrap" style="display:none">
+    <table id="histTable" border="1"></table>
+  </div>
+  <button class="btn" onclick="location.href='index.html'">Back</button>
+</div>
+<script>
+async function loadHistory(){
+  const token = localStorage.getItem('token');
+  if(!token){ document.getElementById('noToken').style.display='block'; return; }
+  document.getElementById('noToken').style.display='none';
+  document.getElementById('historyWrap').style.display='block';
+  const res = await fetch('http://localhost:5001/history', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token }) });
+  const rows = await res.json();
+  const table = document.getElementById('histTable');
+  table.innerHTML = "<tr><th>Lang</th><th>Code</th><th>Output</th><th>Time</th></tr>";
+  rows.forEach(r=>{
+    table.innerHTML += `<tr><td>${r.language}</td><td><pre>${r.code}</pre></td><td><pre>${r.output}</pre></td><td>${r.timestamp}</td></tr>`;
+  });
+}
+loadHistory();
+</script>
+</body></html>
